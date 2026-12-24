@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Assistant BBDBUY</title>
+<style>
+:root{color-scheme:light;--vert:#16a93f;--fonce:#108a33;--lien:#16a93f;--chip:#108a33;--fond:#f2fdf5;--bulle:#fff;--texte:#17211b;--bord:#b9ecc7}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--lien:#7ee29a;--chip:#7ee29a;--fond:#0e1a12;--bulle:#1a2a1f;--texte:#e8f5ec;--bord:#2c5a3a}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--fond);color:var(--texte)}
+.app{height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column}
+header{display:flex;gap:12px;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:linear-gradient(135deg,var(--vert),var(--fonce));color:#fff}
+header h1{font-size:16px}
+header p{font-size:12px;opacity:.9}
+.avatar{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.mini{width:30px;height:30px;border-radius:50%;flex-shrink:0}
+#chat{flex:1;overflow-y:auto;padding:16px}
+.ligne{display:flex;align-items:flex-end;gap:8px;margin-bottom:14px;animation:entree .25s}
+.moi{justify-content:flex-end}
+.bulle{max-width:82%;padding:11px 14px;border-radius:16px;background:var(--bulle);white-space:pre-line;overflow-wrap:anywhere;box-shadow:0 1px 4px #0001}
+.moi .bulle{background:var(--vert);color:#fff}
+.bulle a{color:var(--lien);font-weight:600;text-decoration:underline}
+.points i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--vert);animation:saut .9s infinite}
+.points i:nth-child(2){animation-delay:.15s}
+.points i:nth-child(3){animation-delay:.3s}
+@keyframes entree{from{opacity:0;transform:translateY(8px)}}
+@keyframes saut{30%{transform:translateY(-5px)}}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:8px 16px;flex-shrink:0}
+#chips::-webkit-scrollbar{display:none}
+#chips button{white-space:nowrap;border:1px solid var(--bord);background:var(--bulle);color:var(--chip);border-radius:20px;padding:7px 14px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+form{display:flex;gap:10px;padding:8px 16px}
+input{flex:1;min-width:0;border:1px solid var(--bord);background:var(--bulle);color:var(--texte);border-radius:24px;padding:12px 16px;font-size:16px}
+form button{width:46px;height:46px;border:0;border-radius:50%;background:var(--vert);color:#fff;font-size:18px;cursor:pointer}
+small{display:block;text-align:center;opacity:.6;font-size:11px;padding:0 16px calc(8px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><img class="avatar" id="robot" alt="Robot BBDBUY" src="data:image/jpeg;base64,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"><div><h1 id="titre"></h1><p>● En ligne · Répond instantanément</p></div></header>
+  <div id="chat" aria-live="polite"></div>
+  <div id="chips"></div>
+  <form><input id="saisie" placeholder="Pose ta question…" autocomplete="off"><button aria-label="Envoyer">➤</button></form>
+  <small>Assistant automatique. Vérifie les infos importantes sur BBDBUY.</small>
+</div>
+<script>
+// ===== TES RÉPONSES : modifie ce fichier comme tu veux =====
+// Écris ton texte entre les ` ` (les retours à la ligne sont gardés).
+// Raccourcis : {nom}  {inscription}  {spreadsheet}
+
+const NOM = "MatizJ";
+const LIEN_INSCRIPTION = "https://www.bbdbuy.com/register?inviteCode=matizJ";
+const LIEN_SPREADSHEET = "https://matizj.github.io/";
+
+// Chaque bloc = un bouton : titre, mots-clés (minuscules, sans accents), réponse
+const FAQ = [
+
+ {
+  titre: "Comment ça marche ?",
+  mots: ["marche", "fonctionne"],
+  reponse: `⬇️ C'est facile, en 5 étapes 👇
+
+1️⃣ Repère ton article : sur le spreadsheet de {nom} 👉 {spreadsheet}, ou choisis ce que tu veux sur Taobao
+2️⃣ Une fois trouvé, ouvre-le sur BBDBUY
+3️⃣ Commande un ou plusieurs articles, ils partent à l'entrepôt BBDBUY
+4️⃣ Tu reçois des photos (contrôle qualité)
+5️⃣ Tu donnes ton feu vert et ton colis part vers chez toi 🚀
+
+Commence par créer ton compte avec ce lien pour avoir 200€ de coupons de livraison !
+⬇️⬇️
+{inscription}`
+ },
+
+ {
+  titre: "Bien démarrer",
+  mots: ["spreadsheet", "coupon", "acheter", "commencer", "demarrer", "inscri", "compte", "commander"],
+  reponse: `Voici comment bien commencer 👇
+
+1️⃣ Inscris-toi avec mon lien (200€ de coupon de livraison) :
+{inscription}
+
+2️⃣ Installe l'application BBDBUY et connecte-toi — c'est bien plus simple pour commander que le site.
+
+3️⃣ Mets l'app en français et en euros :
+Profil (en bas à droite) → Paramètres (en haut à droite) → Français + Euros ✅`
+ },
+
+ {
+  titre: "Suivre ma commande",
+  mots: ["suivre", "suivi", "ou est", "colis arrive"],
+  reponse: `Voici comment suivre tes articles 📱
+
+Profil (en bas à droite) → Commande (en haut à gauche)
+
+Tu verras les étapes :
+✅ Acheté
+📦 Le vendeur a envoyé → ça arrive bientôt à l'entrepôt
+🏭 Stocké → c'est dans l'entrepôt !
+
+Pour voir tous tes articles stockés, va dans l'onglet Entrepôt.`
+ },
+
+ {
+  titre: "Sites supportés",
+  mots: ["site", "taobao", "tmall", "weidian", "1688"],
+  reponse: `Tu peux coller des liens Taobao, Weidian, 1688 ou Tmall. Pour un autre site, vérifie sur BBDBUY.`
+ },
+
+ {
+  titre: "Poids maximum",
+  mots: ["poids", "kg", "lourd"],
+  reponse: `La limite dépend de la ligne de livraison et du pays. Elle s'affiche quand tu choisis ta ligne sur BBDBUY ⚖️`
+ },
+
+ {
+  titre: "Délai de livraison",
+  mots: ["delai", "temps", "jours", "quand"],
+  reponse: `Voici le timing complet ⏱️
+
+📦 2 à 3 jours pour que tes articles arrivent à l'entrepôt BBDBUY en Chine
+
+✈️ 7 à 15 jours pour que ton colis arrive chez toi (dépend de la ligne choisie, affiché quand tu choisis la ligne)`
+ },
+
+ {
+  titre: "Quelle taille prendre ?",
+  mots: ["taille", "pointure"],
+  reponse: `Mesure un vêtement qui te va bien et compare avec le guide du vendeur 📏
+
+• Regarde les cm, pas seulement S/M/L
+• Les tailles chinoises taillent souvent petit
+• Pour les chaussures, mesure ton pied`
+ },
+
+ {
+  titre: "C'est quoi le QC ?",
+  mots: ["qc", "qualite", "photo"],
+  reponse: `QC veut dire Contrôle Qualité 📸
+
+Quand ton article est reçu à l'entrepôt BBDBUY :
+• il est vérifié
+• il est pris en photo
+• les photos arrivent dans ton espace
+
+À toi de juger : tu le gardes ou tu demandes un retour (selon les conditions). Tu vois tout avant l'envoi chez toi !`
+ },
+
+ {
+  titre: "Regrouper mes colis",
+  mots: ["regrouper", "grouper", "plusieurs"],
+  reponse: `Attends que tous tes articles soient à l'entrepôt, puis sélectionne-les ensemble 📦
+
+Un seul colis évite souvent de payer plusieurs fois les frais de base.`
+ },
+
+ {
+  titre: "Article abîmé ?",
+  mots: ["abime", "casse", "defaut", "rembours", "retour"],
+  reponse: `Le QC est là pour ça ! 🛡️
+
+Si les photos montrent que l'article est abîmé ou pas conforme :
+→ Tu refuses l'article
+→ Tu demandes le remboursement
+
+BBDBUY gère avec le vendeur. Si le problème apparaît après réception, contacte leur support avec tes photos.`
+ },
+
+ {
+  titre: "Comment payer ?",
+  mots: ["comment payer", "moyen", "carte", "paypal"],
+  reponse: `Les moyens de paiement disponibles s'affichent sur BBDBUY au moment de payer 💳`
+ },
+
+ {
+  titre: "Je paie combien de fois ?",
+  mots: ["paie", "payer", "paiement", "prix"],
+  reponse: `Il y a 2 paiements à prévoir 💳
+
+1️⃣ Le prix des articles quand tu passes ta commande. Ils partent ensuite vers l'entrepôt BBDBUY.
+
+2️⃣ Les frais de port quand tu demandes l'expédition de ton colis. Compte environ 10€/kg.
+
+🎟️ Pense bien à appliquer ton coupon de réduction avant de payer le port !`
+ },
+
+ {
+  titre: "Baisser les frais de port ?",
+  mots: ["frais", "port", "livraison", "cher"],
+  reponse: `Quelques réflexes 💸
+
+• Retire les boîtes inutiles
+• Regroupe tes articles
+• Compare les lignes de livraison
+• Surveille le poids et le volume`
+ },
+
+ {
+  titre: "Éviter les soucis de douane",
+  mots: ["douane", "taxe"],
+  reponse: `Quelques conseils pour que ton colis passe sans souci 📦
+
+💧 Ne mélange pas de liquides avec des vêtements dans le même colis.
+
+📱 L'électronique ne pose généralement pas de problème.
+
+💶 Prévois des frais, même avec DHL ou UPS : TVA, et pour les colis jusqu'à 150 €, 3 € de droits + 2 € de traitement par catégorie d'article.`
+ },
+];
+// ===== FIN DE TES RÉPONSES : ne rien modifier en dessous =====
+
+
+
+const lien = url => `<a href="${url}" target="_blank" rel="noopener">${url}</a>`;
+const remplir = t => t.replaceAll("{nom}", NOM)
+  .replaceAll("{inscription}", lien(LIEN_INSCRIPTION))
+  .replaceAll("{spreadsheet}", lien(LIEN_SPREADSHEET));
+const REPONSES = FAQ.map(f => [f.titre, f.mots, remplir(f.reponse)]);
+
+const BAVARDAGE = [
+ ["", ["salut","bonjour","hello","coucou","slt"], "Salut ! 👋 Qu'est-ce que tu veux savoir sur BBDBUY ?"],
+ ["", ["merci","thanks"], "Avec plaisir ! Bonne commande 📦"]
+];
+
+const $ = id => document.getElementById(id);
+const chat = $("chat");
+const norme = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+document.title = $("titre").textContent = `Assistant BBDBUY`;
+
+function ajouter(contenu, moi, html) {
+  const ligne = document.createElement("div");
+  ligne.className = "ligne" + (moi ? " moi" : "");
+  const bulle = document.createElement("div");
+  bulle.className = "bulle";
+  bulle[html ? "innerHTML" : "textContent"] = contenu; // le texte tapé n'est jamais interprété
+  const icone = moi ? "👤" : Object.assign(new Image(), {src: $("robot").src, className: "mini", alt: ""});
+  ligne.append(icone, bulle);
+  if (moi) ligne.append(ligne.firstChild); // icône à droite
+  chat.append(ligne);
+  chat.scrollTop = moi ? chat.scrollHeight : ligne.offsetTop - chat.offsetTop - 10;
+  return ligne;
+}
+
+function envoyer(question, reponse) {
+  ajouter(question, true);
+  if (!reponse) {
+    const q = " " + norme(question);
+    // on garde la réponse dont les mots-clés correspondent le mieux
+    const score = f => f[1].reduce((t, m) => t + (q.includes(" " + m) ? m.length : 0), 0);
+    const trouve = [...REPONSES, ...BAVARDAGE].sort((a, b) => score(b) - score(a)).find(f => score(f));
+    reponse = trouve ? trouve[2] : "Je n'ai pas encore la réponse à ça 🤔 Essaie un des boutons ci-dessous.";
+  }
+  const attente = ajouter('<span class="points"><i></i><i></i><i></i></span>', false, true);
+  setTimeout(() => { attente.remove(); ajouter(reponse, false, true); }, 900);
+}
+
+REPONSES.forEach(([titre, , reponse]) => {
+  const b = document.createElement("button");
+  b.textContent = titre;
+  b.onclick = () => envoyer(titre, reponse);
+  $("chips").append(b);
+});
+
+document.querySelector("form").onsubmit = e => {
+  e.preventDefault();
+  const q = $("saisie").value.trim();
+  if (q) { $("saisie").value = ""; envoyer(q); }
+};
+
+ajouter(`Salut ! 👋 Je suis l'assistant BBDBUY de ${NOM}.
+
+Je t'aide à commander depuis la Chine 🇨🇳📦
+
+Clique sur une question ou écris la tienne !`, false, true);
+</script>
+</body>
+</html>
